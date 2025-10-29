@@ -1,0 +1,88 @@
+linear regression
+
+# Step-by-step algorithm — Linear regression from CSV
+
+**Input:** `data.csv` where the first column is X and the second column is Y (first row is a header and is skipped).
+**Output:** slope `m`, intercept `c`, predicted `y_pred` and a plot showing the data points and fitted line.
+
+1. **Open the CSV file** for reading.
+2. **Create CSV reader** and skip the first row (header) with `next(reader)`.
+3. **Initialize two empty lists** `x_list` and `y_list`.
+4. **For each remaining row** in the CSV:
+
+   * Read the first column, convert to float, append to `x_list`.
+   * Read the second column, convert to float, append to `y_list`.
+5. **Convert `x_list` and `y_list` to NumPy arrays** `x` and `y`.
+6. **Define a `mean(values)` function** that returns the average: `sum(values) / len(values)`.
+7. **Compute means**: `x_mean = mean(x)` and `y_mean = mean(y)`.
+8. **Compute the numerator**: sum of `(x - x_mean) * (y - y_mean)` (element-wise).
+9. **Compute the denominator**: sum of `(x - x_mean) ** 2` (element-wise).
+10. **Compute slope `m`**: `m = numerator / denominator`.
+
+    * *Edge case:* if `denominator == 0`, stop and report error (all X values are equal).
+11. **Compute intercept `c`**: `c = y_mean - m * x_mean`.
+12. **Compute predictions** for each x: `y_pred = m * x + c` (vectorized).
+13. **Print** the values of `m` and `c`.
+14. **Plot**:
+
+    * Scatter plot of actual `(x, y)` points.
+    * Plot the regression line `(x, y_pred)` on the same axes.
+    * Add labels and legend, then show the plot.
+15. **End.**
+
+
+import csv
+import numpy as np
+import matplotlib.pyplot as plt
+
+# -------- Step 1: Load CSV Data --------
+def load_csv(filename):
+    x = []
+    y = []
+    with open(filename, 'r') as file:
+        reader = csv.reader(file)
+        next(reader)  # skip header if present
+        for row in reader:
+            # Assuming first column = X, second column = Y
+            x.append(float(row[0]))
+            y.append(float(row[1]))
+    return np.array(x), np.array(y)
+
+
+# -------- Step 2: Linear Regression Functions --------
+def mean(values):
+    return sum(values) / len(values)
+
+def coefficients(x, y):
+    # slope (m) and intercept (c)
+    x_mean, y_mean = mean(x), mean(y)
+    num = sum((x - x_mean) * (y - y_mean))
+    den = sum((x - x_mean) ** 2)
+    m = num / den
+    c = y_mean - m * x_mean
+    return m, c
+
+def predict(x, m, c):
+    return m * x + c
+
+
+# -------- Step 3: Main Program --------
+if __name__ == "__main__":
+    # Replace 'data.csv' with your dataset file
+    x, y = load_csv("data.csv")
+
+    # calculate coefficients
+    m, c = coefficients(x, y)
+    print(f"Slope (m): {m}")
+    print(f"Intercept (c): {c}")
+
+    # make predictions
+    y_pred = predict(x, m, c)
+
+    # -------- Step 4: Plot Results --------
+    plt.scatter(x, y, color="blue", label="Actual Data")
+    plt.plot(x, y_pred, color="red", label="Regression Line")
+    plt.xlabel("X")
+    plt.ylabel("Y")
+    plt.legend()
+    plt.show()
